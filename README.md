@@ -2,9 +2,18 @@
 
 A room-first, atmospheric custom card collection for Home Assistant Lovelace.
 
-Horizon treats areas and scenes as the primary interface. Entities live one layer below rooms. The visual language is warm dusk gradients, soft illustrated scenes, and generous radius — inspired by the mockups in `docs/images/`.
+Horizon treats areas and scenes as the primary interface. Entities live one layer below rooms. The visual language is warm dusk gradients, soft illustrated scenes, and generous radius.
 
+## Mockups
+
+### Home Dashboard
 ![Home Dashboard](docs/images/dashboard-home.jpg)
+
+### Room Card
+![Room Card](docs/images/room-card.jpg)
+
+### Entity Cards
+![Entity Cards](docs/images/entity-cards.jpg)
 
 ## Features
 
