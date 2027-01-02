@@ -96,6 +96,13 @@ describe("handleAction", () => {
     expect(open).toHaveBeenCalledWith("https://example.com", "_blank");
   });
 
+  it("defaults a url action without a path to an empty path", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    expect(() => handleAction({ action: "url" }, hass)).not.toThrow();
+    expect(open).toHaveBeenCalledWith("", "_blank");
+  });
+
   it("splits perform_action on the first dot and forwards data and target", () => {
     handleAction(
       {
@@ -113,9 +120,10 @@ describe("handleAction", () => {
   });
 
   it("keeps a second dot inside the service name", () => {
-    handleAction({ action: "perform-action", perform_action: "homematic.set_value" }, hass);
+    // `splitServiceCall` splits on the first dot only, so everything after it is the service.
+    handleAction({ action: "perform-action", perform_action: "homematic.set_value.2" }, hass);
 
-    expect(hass.callService).toHaveBeenCalledWith("homematic", "set_value", undefined, undefined);
+    expect(hass.callService).toHaveBeenCalledWith("homematic", "set_value.2", undefined, undefined);
   });
 
   it("ignores a malformed perform_action", () => {
@@ -139,6 +147,22 @@ describe("handleAction", () => {
     hass.callService.mockImplementation(async (domain: string) => {
       if (domain === "mobile_app") throw new Error("mobile_app is not installed");
     });
+
+    expect(() =>
+      handleAction({ action: "toggle" }, hass, { entityId: "light.kitchen" })
+    ).not.toThrow();
+    expect(hass.callService).toHaveBeenCalledWith("homeassistant", "toggle", {
+      entity_id: "light.kitchen",
+    });
+  });
+
+  it("swallows a synchronously throwing haptic call so the tap still completes", () => {
+    hass.callService.mockImplementation(((domain: string) => {
+      if (domain === "mobile_app") {
+        throw new Error("mobile_app is not installed");
+      }
+      return Promise.resolve();
+    }) as () => Promise<void>);
 
     expect(() =>
       handleAction({ action: "toggle" }, hass, { entityId: "light.kitchen" })
