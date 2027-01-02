@@ -4,9 +4,9 @@ import { customElement, property } from "lit/decorators.js";
 @customElement("horizon-action-orb")
 export class HorizonActionOrb extends LitElement {
   @property() icon = "mdi:circle";
-  @property({ type: Boolean }) active = false;
+  @property({ type: Boolean, reflect: true }) active = false;
 
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       width: var(--horizon-orb-size, 40px);
@@ -25,7 +25,7 @@ export class HorizonActionOrb extends LitElement {
     }
   `;
 
-  render() {
+  override render() {
     return html`<ha-icon .icon=${this.icon}></ha-icon>`;
   }
 }
