@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderFixture } from "../testing/hass";
 // Side-effect import: the bare module import runs the @customElement decorator and registers
@@ -32,5 +32,78 @@ describe("horizon-action-orb", () => {
     await renderFixture(orb);
 
     expect(orb.hasAttribute("active")).toBe(true);
+  });
+
+  it("dispatches a bubbling action event on click", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+
+    await renderFixture(orb);
+
+    let action: Event | undefined;
+    const onAction = (event: Event): void => {
+      action = event;
+    };
+    document.body.addEventListener("action", onAction);
+    try {
+      orb.click();
+    } finally {
+      document.body.removeEventListener("action", onAction);
+    }
+
+    expect(action?.type).toBe("action");
+    expect(action?.bubbles).toBe(true);
+  });
+
+  it("stops the click from reaching the card above it", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+
+    await renderFixture(orb);
+
+    const onClick = vi.fn();
+    document.body.addEventListener("click", onClick);
+    try {
+      orb.click();
+    } finally {
+      document.body.removeEventListener("click", onClick);
+    }
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("reflects the size on the host so the orb size CSS can key off it", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+    orb.size = "l";
+
+    await renderFixture(orb);
+
+    expect(orb.getAttribute("size")).toBe("l");
+  });
+
+  it("leaves the size attribute off when no size is configured", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+
+    await renderFixture(orb);
+
+    expect(orb.hasAttribute("size")).toBe(false);
+  });
+
+  it("applies a color override as a custom property the orb styles read", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+    orb.color = "#4caf50";
+
+    await renderFixture(orb);
+
+    expect(orb.style.getPropertyValue("--horizon-orb-color")).toBe("#4caf50");
+  });
+
+  it("clears the color override once the property is unset", async () => {
+    const orb = document.createElement("horizon-action-orb") as HorizonActionOrb;
+    orb.color = "#4caf50";
+
+    await renderFixture(orb);
+    orb.color = undefined;
+    await orb.updateComplete;
+
+    expect(orb.style.getPropertyValue("--horizon-orb-color")).toBe("");
   });
 });
