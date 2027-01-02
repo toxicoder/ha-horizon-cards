@@ -1,5 +1,5 @@
-import { LitElement, html, css } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { html, css } from "lit";
+import { customElement } from "lit/decorators.js";
 import { HorizonBaseCard } from "../../base/base-card";
 import { registerHorizonCard } from "../../utils/register";
 import type { HorizonBaseConfig } from "../../types";
@@ -19,7 +19,7 @@ registerHorizonCard({
 
 @customElement("horizon-room-card")
 export class HorizonRoomCard extends HorizonBaseCard<RoomCardConfig> {
-  static styles = css`
+  static override styles = css`
     .content {
       padding: 16px;
       display: flex;
@@ -44,7 +44,7 @@ export class HorizonRoomCard extends HorizonBaseCard<RoomCardConfig> {
     }
   `;
 
-  getGridOptions() {
+  override getGridOptions() {
     return { columns: 6, rows: 3 };
   }
 

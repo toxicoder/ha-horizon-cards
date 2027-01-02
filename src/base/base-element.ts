@@ -1,7 +1,7 @@
 import { LitElement, css } from "lit";
 
 export class HorizonBaseElement extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       --horizon-radius: 28px;
       --horizon-orb-size: 40px;

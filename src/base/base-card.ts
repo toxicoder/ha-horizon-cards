@@ -19,7 +19,7 @@ export abstract class HorizonBaseCard<T extends HorizonBaseConfig = HorizonBaseC
     };
   }
 
-  set hass(hass: any) {
+  override set hass(hass: any) {
     super.hass = hass;
     if (this._config?.entity) {
       this._stateObj = hass.states[this._config.entity];
@@ -40,7 +40,7 @@ export abstract class HorizonBaseCard<T extends HorizonBaseConfig = HorizonBaseC
 
   protected abstract renderContent(): unknown;
 
-  render() {
+  override render() {
     if (!this._config) return nothing;
     if (this._config.entity && !this._stateObj) {
       return this.renderNotFound();

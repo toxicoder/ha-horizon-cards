@@ -12,7 +12,7 @@ registerHorizonCard({
 
 @customElement("horizon-light-card")
 export class HorizonLightCard extends HorizonBaseCard<HorizonBaseConfig> {
-  static styles = css`
+  static override styles = css`
     .content { padding: 16px; }
   `;
 
