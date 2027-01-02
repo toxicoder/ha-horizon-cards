@@ -54,6 +54,27 @@ describe("HorizonBaseCard", () => {
     expect(() => card.setConfig(undefined as unknown as HorizonBaseConfig)).toThrow(
       /Invalid configuration/
     );
+    expect(() => card.setConfig([] as unknown as HorizonBaseConfig)).toThrow(
+      /Invalid configuration/
+    );
+  });
+
+  it("rejects an action object without an action key", () => {
+    const card = createCard();
+    expect(() => card.setConfig({ tap_action: {} } as unknown as HorizonBaseConfig)).toThrow(
+      /Invalid card configuration/
+    );
+  });
+
+  it("accepts the Home Assistant confirmation field on an action", () => {
+    const card = createCard();
+    expect(() =>
+      card.setConfig({
+        entity: "light.kitchen",
+        tap_action: { action: "toggle", confirmation: { text: "Turn it off?" } },
+      })
+    ).not.toThrow();
+    expect(getConfig(card)?.tap_action?.confirmation).toEqual({ text: "Turn it off?" });
   });
 
   it("rejects invalid values with a message that names the path", () => {
@@ -84,9 +105,26 @@ describe("HorizonBaseCard", () => {
     card.setConfig({ entity: "light.kitchen" });
     expect(getConfig(card)?.tap_action).toEqual({ action: "more-info" });
 
+    // An explicitly-undefined action is absent, not a clobbered default.
+    const explicit = createCard();
+    explicit.setConfig({ entity: "light.kitchen", tap_action: undefined });
+    expect(getConfig(explicit)?.tap_action).toEqual({ action: "more-info" });
+
     const other = createCard();
     other.setConfig({ entity: "light.kitchen", tap_action: { action: "toggle" } });
     expect(getConfig(other)?.tap_action).toEqual({ action: "toggle" });
+  });
+
+  it("holds the card back until hass arrives instead of flashing not-found", async () => {
+    const card = createCard();
+    card.setConfig({ entity: "light.kitchen" });
+    await renderFixture(card);
+    expect(card.shadowRoot?.textContent).not.toContain("Entity not found");
+
+    // hass arrives but the entity is still missing: now the not-found state is correct.
+    card.hass = makeHass();
+    await card.updateComplete;
+    expect(card.shadowRoot?.textContent).toContain("Entity not found");
   });
 
   it("renders the not-found state when the entity is missing", async () => {
@@ -136,6 +174,20 @@ describe("HorizonBaseCard", () => {
 
     // A new state must re-render exactly once.
     card.hass = makeHass({ "light.kitchen": makeEntity("light.kitchen", "off") });
+    await card.updateComplete;
+    expect(card.renderCount).toBe(afterFirst + 1);
+  });
+
+  it("re-renders when the dark-mode flag flips", async () => {
+    const card = createCard();
+    card.setConfig({ entity: "light.kitchen" });
+    const entity = makeEntity("light.kitchen", "on");
+    card.hass = makeHass({ "light.kitchen": entity });
+    await renderFixture(card);
+    const afterFirst = card.renderCount;
+
+    // Same entity, theme-only change: the flag rides the state key, so this re-renders.
+    card.hass = { ...makeHass({ "light.kitchen": entity }), themes: { dark_mode: true } };
     await card.updateComplete;
     expect(card.renderCount).toBe(afterFirst + 1);
   });

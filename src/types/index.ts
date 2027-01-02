@@ -5,6 +5,11 @@ export interface HorizonActionConfig {
   perform_action?: string;
   target?: Record<string, unknown>;
   data?: Record<string, unknown>;
+  /**
+   * The Home Assistant frontend's confirm-dialog field, accepted for Lovelace compatibility.
+   * Horizon executes the action directly; the confirmation dialog is future work.
+   */
+  confirmation?: Record<string, unknown>;
 }
 
 export interface HorizonAppearanceConfig {

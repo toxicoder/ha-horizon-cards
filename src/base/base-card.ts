@@ -36,6 +36,9 @@ const actionStruct = object({
   perform_action: optional(string()),
   target: optional(record(string(), ssUnknown())),
   data: optional(record(string(), ssUnknown())),
+  // `confirmation` is the Home Assistant frontend's own confirm-dialog field. Its inner shape is
+  // not Horizon's to pin, so any object passes through; the dialog itself is not implemented yet.
+  confirmation: optional(record(string(), ssUnknown())),
 });
 
 const appearanceStruct = object({
@@ -128,7 +131,7 @@ export abstract class HorizonBaseCard<T extends HorizonBaseConfig = HorizonBaseC
   private _stateKey = "";
 
   setConfig(config: T): void {
-    if (!config || typeof config !== "object") {
+    if (!config || typeof config !== "object" || Array.isArray(config)) {
       throw new Error("Invalid configuration: expected a configuration object");
     }
     const [error] = validate(pickBaseKeys(config), baseConfigStruct);
@@ -247,6 +250,9 @@ export abstract class HorizonBaseCard<T extends HorizonBaseConfig = HorizonBaseC
 
   override render() {
     if (!this._config) return nothing;
+    // Before hass arrives an unseen entity is not a missing one: hold the card back rather than
+    // flash the not-found state.
+    if (this._config.entity && !this.hass) return nothing;
     if (this._config.entity && !this._stateObj) {
       return this.renderNotFound();
     }
@@ -258,8 +264,15 @@ export abstract class HorizonBaseCard<T extends HorizonBaseConfig = HorizonBaseC
     return entityId ? hass.states[entityId] : undefined;
   }
 
-  /** `last_updated` covers attribute edits the frontend pushes through the same entity object. */
+  /**
+   * Signature of everything that can affect rendering. `last_updated` covers attribute edits the
+   * frontend pushes through the same entity object; the hass marker and the dark-mode flag keep a
+   * first hass arrival and a theme flip from being skipped as "unchanged".
+   */
   private stateKey(stateObj: HassEntity | undefined): string {
-    return stateObj ? `${stateObj.entity_id}|${stateObj.state}|${stateObj.last_updated}` : "";
+    const entity = stateObj
+      ? `${stateObj.entity_id}|${stateObj.state}|${stateObj.last_updated}`
+      : "none";
+    return `${entity}|${this._hass ? "hass" : "no-hass"}|${this._darkMode}`;
   }
 }
