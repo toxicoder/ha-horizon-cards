@@ -2,6 +2,9 @@
 // Registers all cards and shared components
 
 import "./shared/action-orb";
+// Registered here so the shipped bundle defines it; the scene, status-chip, and action-orb
+// elements register through the base card's side-effect imports.
+import "./shared/layout";
 import "./cards/room/room-card";
 import "./cards/light/light-card";
 

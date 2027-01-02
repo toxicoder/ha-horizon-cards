@@ -18,7 +18,7 @@ export const horizonTheme = css`
     --horizon-card-bg: var(--card-background-color, rgba(40, 25, 50, 0.75));
     --horizon-card-border: rgba(255, 220, 180, 0.12);
     --horizon-text-primary: var(--primary-text-color, #ffffff);
-    --horizon-text-secondary: rgba(255, 255, 255, 0.72);
+    --horizon-text-secondary: var(--secondary-text-color, rgba(255, 255, 255, 0.72));
     --horizon-accent: #f5a623;
     --horizon-accent-soft: rgba(245, 166, 35, 0.2);
     --horizon-success: #4caf50;
